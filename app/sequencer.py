@@ -51,12 +51,12 @@ async def handle(raw):
     try:
         data = validate.parse(raw)
         event = validate.check(data, sessions)
+        payload = json.dumps(data, sort_keys=True)
     except validate.Invalid as e:
         return 400, {"error": e.code}
     except RecursionError:
         return 400, {"error": "INVALID_FIELD"}
 
-    payload = json.dumps(data, sort_keys=True)
     sid, seq = event["session_id"], event["seq"]
     session = sessions.get(sid)
     if session is None:

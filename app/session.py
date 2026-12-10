@@ -6,7 +6,7 @@ class Session:
     def __init__(self, config):
         self.balances = {a["account_id"]: a["balance"] for a in config["accounts"]}
         self.capacity = config["hold_capacity_per_hour"]
-        self.gap = config["gap_timeout_ms"] / 1000
+        self.gap = min(config["gap_timeout_ms"], 60_000) / 1000  # huge ints overflow
         self.default = config["rules"]["default"]
         self.rules = []          # compiled, enabled rules of the live ruleset
         self.frozen = set()
