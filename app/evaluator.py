@@ -85,9 +85,11 @@ def run(rules, default, event, compute):
     if not matched:
         return default["decision"], [default["reason"]], [], False, facts
 
-    # ASSUMPTION (not stated in the PDFs): the strictest matched decision wins.
+    # Organizer clarification: the strictest matched decision wins, and reasons
+    # come only from the matched rules with that decision.
     decision = max((r["then"]["decision"] for r in matched), key=RANK.get)
-    reasons = list(dict.fromkeys(r["then"]["reason"] for r in matched if r["then"]["reason"] != "NONE"))
+    reasons = list(dict.fromkeys(r["then"]["reason"] for r in matched
+                                 if r["then"]["decision"] == decision and r["then"]["reason"] != "NONE"))
     freeze = decision == "DECLINE" and any(
         r["then"]["decision"] == "DECLINE" and r["then"]["freeze"] for r in matched)
     return decision, reasons or ["NONE"], [r["id"] for r in matched], freeze, facts

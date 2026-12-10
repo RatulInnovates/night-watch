@@ -90,11 +90,12 @@ class Run(unittest.TestCase):
         self.assertEqual(self.go([rule("1", 1, NO)])[:4], ("HOLD", ["CARD_TESTING"], [], False))
         self.assertEqual(self.go([])[4], {})
 
-    def test_combining_is_our_assumption(self):
+    def test_strictest_wins_and_reasons_come_from_its_rules(self):
         rules = [rule("1", 1, YES, "APPROVE", "NONE"), rule("2", 2, YES, "DECLINE", "ACCOUNT_TAKEOVER", True),
                  rule("3", 3, YES, "HOLD", "MULE_ACTIVITY"), rule("4", 4, YES, "HOLD", "ACCOUNT_TAKEOVER")]
         self.assertEqual(self.go(rules)[:4],
-                         ("DECLINE", ["ACCOUNT_TAKEOVER", "MULE_ACTIVITY"], ["1", "2", "3", "4"], True))
+                         ("DECLINE", ["ACCOUNT_TAKEOVER"], ["1", "2", "3", "4"], True))
+        self.assertEqual(self.go(rules[2:])[:2], ("HOLD", ["MULE_ACTIVITY", "ACCOUNT_TAKEOVER"]))
         self.assertEqual(self.go([rules[0]])[:2], ("APPROVE", ["NONE"]))
 
     def test_facts_cover_every_live_rule_and_no_event_fields(self):

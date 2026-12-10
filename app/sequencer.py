@@ -51,7 +51,8 @@ async def handle(raw):
     try:
         data = validate.parse(raw)
         event = validate.check(data, sessions)
-        payload = json.dumps(data, sort_keys=True)
+        # a duplicate may differ only in received_at (organizer clarification)
+        payload = json.dumps({k: v for k, v in data.items() if k != "received_at"}, sort_keys=True)
     except validate.Invalid as e:
         return 400, {"error": e.code}
     except RecursionError:

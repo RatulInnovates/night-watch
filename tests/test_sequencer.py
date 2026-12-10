@@ -109,6 +109,16 @@ class Sequencing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await after)[1]["decision"], "DECLINE")
         self.assertEqual(await send(pay(sid, 2, 50)), before)  # old decision survives the update
 
+    async def test_duplicate_may_differ_in_received_at(self):
+        sid = await self.night()
+        first = await send(pay(sid, 2, 100))
+        self.assertEqual(await send({**pay(sid, 2, 100), "received_at": TS.format(50)}), first)
+        waiting = later(pay(sid, 4, 100))                       # seq 3 is missing
+        await asyncio.sleep(0.02)
+        copy = await send({**pay(sid, 4, 100), "received_at": TS.format(51)})
+        self.assertEqual(copy, await waiting)
+        self.assertEqual(copy[0], 200)
+
     async def test_one_is_not_true(self):
         sid = await self.night()
         await send(pay(sid, 2, 10, extra=1))

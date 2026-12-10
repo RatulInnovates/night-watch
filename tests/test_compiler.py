@@ -34,6 +34,13 @@ class Words(unittest.TestCase):
         for words in ("freezing the account", "also freeze this account", "get the account frozen"):
             self.assertTrue(compiler.outcome_from_words(f"Decline it as card testing, {words}.")["freeze"], words)
 
+    def test_frozen_in_a_condition_is_not_a_freeze(self):
+        text = ("If it is not the case that the account was frozen earlier tonight, "
+                "decline it as mule activity and keep checking the rest.")
+        self.assertIsNone(compiler.outcome_from_words(text)["freeze"])
+        self.assertFalse(compiler.parse_rule(reply(decision="DECLINE"), text)["then"]["freeze"])
+        self.assertFalse(compiler.outcome_from_words("Decline it as card testing.")["freeze"])
+
     def test_whole_floats_become_ints(self):
         for value, want in ((7300.0, 7300), ([1.0, 2.5], [1, 2.5])):
             got = compiler.clean({"fact": "event.amount", "op": "in", "value": value if type(value) is list else [value]})
