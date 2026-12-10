@@ -159,14 +159,6 @@ compiler, and ordering and duplicates. The live checks are skipped unless `DEPLO
 Python 3.12, FastAPI, Uvicorn, httpx and `unittest`. Packaged with Docker and hosted on Render.
 No database: night state is kept in memory.
 
-## Assumptions
-
-The problem documents do not state these:
-
-- When several rules match, the strictest decision wins (`DECLINE > HOLD > APPROVE`), and the reasons
-  are the unique non-`NONE` ones in order.
-- `SESSION_START` with a `seq` other than 1 is `400 INVALID_FIELD`.
-
 ## AI models and coding assistants
 
 - **In the service:** Puku `puku-ai-2.8` turns rule text into condition trees. It never makes a decision on a transaction.
