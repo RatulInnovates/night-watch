@@ -136,7 +136,7 @@ async def compile_text(text):
     loop = asyncio.get_running_loop()
     deadline = loop.time() + BUDGET
     messages = [{"role": "user", "content": text}]
-    best = None
+    best, fewest = None, None
     for attempt in range(2):
         left = deadline - loop.time()
         if left < 0.5:
@@ -151,8 +151,10 @@ async def compile_text(text):
         except (ValueError, TypeError, AttributeError) as e:
             problem = str(e)
         else:
-            best = rule
             missing = doubts(rule, text)
+            # a retry replaces the first answer only if it explains more of the text
+            if best is None or len(missing) < fewest:
+                best, fewest = rule, len(missing)
             if not missing:
                 break
             problem = f"These values from the text are missing: {missing}. Fix it, or keep it if correct."
