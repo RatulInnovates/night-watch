@@ -30,6 +30,15 @@ class Words(unittest.TestCase):
         self.assertEqual(compiler.outcome_from_words(text),
                          {"decision": "APPROVE", "reason": "NONE", "freeze": False, "stop": False})
 
+    def test_freeze_form_may_vary(self):
+        for words in ("freezing the account", "also freeze this account", "get the account frozen"):
+            self.assertTrue(compiler.outcome_from_words(f"Decline it as card testing, {words}.")["freeze"], words)
+
+    def test_whole_floats_become_ints(self):
+        for value, want in ((7300.0, 7300), ([1.0, 2.5], [1, 2.5])):
+            got = compiler.clean({"fact": "event.amount", "op": "in", "value": value if type(value) is list else [value]})
+            self.assertEqual(repr(got["value"]), repr(want if type(want) is list else [want]))
+
     def test_words_override_the_model(self):
         rule = compiler.parse_rule(reply(decision="DECLINE", reason="NONE", stop=True), TEXT)
         self.assertEqual((rule["then"], rule["stop"]),

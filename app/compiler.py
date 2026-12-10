@@ -52,7 +52,8 @@ def outcome_from_words(text):
     out = {
         "decision": _only(w.upper() for w in re.findall(r"\b(approve|hold|decline) it\b", plain)),
         "reason": _only(code for words, code in REASON_WORDS.items() if words in plain),
-        "freeze": "freeze the account" in plain,
+        # the form may vary, never the word (Rule Language 1.7)
+        "freeze": bool(re.search(r"\b(freez|frozen\b)", plain)),
         "stop": None,
     }
     if "check any further rules" in plain:
@@ -60,6 +61,10 @@ def outcome_from_words(text):
     elif "keep checking the rest" in plain:
         out["stop"] = False
     return out
+
+
+def _whole(v):
+    return int(v) if type(v) is float and v.is_integer() else v
 
 
 def clean(node, depth=0):
@@ -80,6 +85,8 @@ def clean(node, depth=0):
     value = node.get("value")
     if op in ("in", "not_in", "contains_any") and type(value) is not list:
         raise ValueError(f"{op} needs a list")
+    # numeric facts are ints; a model's 50000.0 would otherwise never match
+    value = [_whole(v) for v in value] if type(value) is list else _whole(value)
     return {"fact": fact, "op": op, "value": value}
 
 
